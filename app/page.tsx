@@ -4,6 +4,7 @@ import { AddToCartButton } from "./components/AddToCartButton";
 import { DealDetailsDialog } from "./components/DealDetailsDialog";
 import { OptimizedImage } from "./components/OptimizedImage";
 import { PageShell } from "./components/SiteChrome";
+import { BranchSelector } from "./components/BranchSelector";
 import { dealImageUrl, getHomeData, money, productImageUrl } from "./lib/api";
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_TITLE } from "./lib/seo";
 
@@ -36,6 +37,7 @@ export default async function Home() {
   return (
     <PageShell>
       <main className="overflow-hidden bg-[#fbfaf7]">
+        <div className="px-4 pt-8 sm:px-6"><BranchSelector /></div>
         <section className="home-hero relative min-h-[86vh] overflow-hidden bg-stone-950 text-white">
           <OptimizedImage alt="PFC crispy chicken, pizza, burger, fries, and drinks" className="object-cover" src="/pfc-fast-food-pizza-hero.png" fill priority sizes="100vw" />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(12,10,9,.94),rgba(28,25,23,.72),rgba(68,64,60,.16))]" />

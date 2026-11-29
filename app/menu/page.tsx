@@ -5,6 +5,7 @@ import { MenuGrid } from "../components/MenuGrid";
 import { MenuSectionTabs } from "../components/MenuSectionTabs";
 import { PageShell } from "../components/SiteChrome";
 import { getDeals, getMenu } from "../lib/api";
+import { BranchSelector } from "../components/BranchSelector";
 import { DEFAULT_OG_IMAGE } from "../lib/seo";
 
 const menuDescription = "Browse Pak Fri Chicks deals, fried chicken, zinger burgers, pizzas, fries, wraps, sides, drinks, and delivery-ready value meals.";
@@ -25,8 +26,9 @@ function sectionId(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "section";
 }
 
-export default async function MenuPage() {
-  const [deals, menu] = await Promise.all([getDeals(), getMenu()]);
+export default async function MenuPage({ searchParams }: { searchParams?: Promise<{ branch?: string }> }) {
+  const branch = (await searchParams)?.branch;
+  const [deals, menu] = await Promise.all([getDeals(branch), getMenu(branch)]);
   const grouped = new Map<string, typeof menu>();
   menu.forEach((item) => {
     const category = item.category_name || "House menu";
@@ -55,6 +57,7 @@ export default async function MenuPage() {
             Browse the full online menu, then add value meals, burgers, chicken, sides, and drinks to your cart before checkout.
           </p>
         </header>
+        {!branch ? <BranchSelector /> : null}
 
         <MenuSectionTabs sections={sections} />
 

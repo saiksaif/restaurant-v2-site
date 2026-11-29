@@ -3,6 +3,8 @@ import type { StoredCartItem } from "./cart";
 
 export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/$/, "");
 
+export type Branch = { id: number; name: string; code: string; slug: string; address: string; phone: string; latitude: number | null; longitude: number | null; is_active: boolean; ordering_enabled: boolean; delivery_radius_km: number; distance_km?: number };
+
 export type MenuItem = {
   id: number;
   name: string;
@@ -196,6 +198,10 @@ export const dealImageUrl = productImageUrl;
 export async function publicApi<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
   headers.set("Content-Type", "application/json");
+  if (typeof window !== "undefined") {
+    const branch = window.localStorage.getItem("public_branch_slug");
+    if (branch) headers.set("X-Branch-Slug", branch);
+  }
   const response = await fetch(`${apiBaseUrl()}${path}`, {
     ...init,
     headers,
@@ -216,26 +222,32 @@ async function cachedPublicApi<T>(path: string): Promise<T> {
   return json.result as T;
 }
 
-export async function getMenu() {
+function branchPath(path: string, branchSlug?: string) {
+  if (!branchSlug) return path;
+  const separator = path.includes("?") ? "&" : "?";
+  return `${path}${separator}branch=${encodeURIComponent(branchSlug)}`;
+}
+
+export async function getMenu(branchSlug?: string) {
   try {
-    const result = await cachedPublicApi<{ menu: MenuItem[] }>("/api/public/menu");
+    const result = await cachedPublicApi<{ menu: MenuItem[] }>(branchPath("/api/public/menu", branchSlug));
     return result.menu;
   } catch {
     return [];
   }
 }
 
-export async function getHomeData() {
+export async function getHomeData(branchSlug?: string) {
   try {
-    return await cachedPublicApi<PublicHomeData>("/api/public/home");
+    return await cachedPublicApi<PublicHomeData>(branchPath("/api/public/home", branchSlug));
   } catch {
     return { popularItems: [], deals: [], categories: [] };
   }
 }
 
-export async function getMenuSections() {
+export async function getMenuSections(branchSlug?: string) {
   try {
-    const result = await cachedPublicApi<{ sections: PublicMenuSection[] }>("/api/public/menu-sections");
+    const result = await cachedPublicApi<{ sections: PublicMenuSection[] }>(branchPath("/api/public/menu-sections", branchSlug));
     return result.sections;
   } catch {
     return [];
@@ -267,20 +279,21 @@ function apiBaseUrl() {
   return "http://127.0.0.1:7634";
 }
 
-export async function getDeals() {
+export async function getDeals(branchSlug?: string) {
   try {
-    const result = await cachedPublicApi<{ deals: Deal[] }>("/api/public/deals");
+    const result = await cachedPublicApi<{ deals: Deal[] }>(branchPath("/api/public/deals", branchSlug));
     return result.deals;
   } catch {
     return [];
   }
 }
 
-export async function getDealsPage(params: { page?: number; page_size?: number | "all"; featured?: boolean } = {}) {
+export async function getDealsPage(params: { page?: number; page_size?: number | "all"; featured?: boolean; branch?: string } = {}) {
   const query = new URLSearchParams();
   if (params.page) query.set("page", String(params.page));
   query.set("page_size", String(params.page_size || 12));
   if (params.featured) query.set("featured", "true");
+  if (params.branch) query.set("branch", params.branch);
   try {
     const result = await cachedPublicApi<{ deals: Deal[] } & PaginatedResult<Deal>>(`/api/public/deals?${query.toString()}`);
     return { ...result, rows: result.rows || result.deals || [] };
@@ -289,18 +302,18 @@ export async function getDealsPage(params: { page?: number; page_size?: number |
   }
 }
 
-export async function getFeaturedDeals() {
+export async function getFeaturedDeals(branchSlug?: string) {
   try {
-    const result = await cachedPublicApi<{ deals: Deal[] }>("/api/public/deals/featured");
+    const result = await cachedPublicApi<{ deals: Deal[] }>(branchPath("/api/public/deals/featured", branchSlug));
     return result.deals;
   } catch {
     return [];
   }
 }
 
-export async function getDeal(slug: string) {
+export async function getDeal(slug: string, branchSlug?: string) {
   try {
-    const result = await cachedPublicApi<{ deal: Deal }>(`/api/public/deal?slug=${encodeURIComponent(slug)}`);
+    const result = await cachedPublicApi<{ deal: Deal }>(branchPath(`/api/public/deal?slug=${encodeURIComponent(slug)}`, branchSlug));
     return result.deal;
   } catch {
     return null;
@@ -309,6 +322,11 @@ export async function getDeal(slug: string) {
 
 export async function getPublicSiteConfig() {
   return await publicApi<PublicSiteConfig>("/api/public/site-config");
+}
+
+export async function getBranches() {
+  const result = await publicApi<{ branches: Branch[] }>("/api/public/branches");
+  return result.branches || [];
 }
 
 export type CartValidationResult = {
