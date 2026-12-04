@@ -22,6 +22,14 @@ export function BranchSelector({
       .then(setBranches)
       .catch(() => setMessage("Unable to load branches."));
   }, []);
+  const orderedBranches = [...branches].sort((a, b) => {
+    const branchPriority = (name: string) => {
+      if (/temple road/i.test(name)) return 0;
+      if (/gul[gd]asht town/i.test(name)) return 1;
+      return 2;
+    };
+    return branchPriority(a.name) - branchPriority(b.name) || a.id - b.id;
+  });
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -127,7 +135,7 @@ export function BranchSelector({
           </button> */}
         </div>
         <div className="branch-cards">
-          {branches.map((branch, index) => (
+          {orderedBranches.map((branch, index) => (
             <button
               className="branch-card"
               key={branch.id}
@@ -137,7 +145,7 @@ export function BranchSelector({
                 <img
                   alt=""
                   src={
-                    index === 0
+                    /temple road/i.test(branch.name)
                       ? "/heera-chargha-feast.png"
                       : "/heera-chargha-bbq.png"
                   }
@@ -151,7 +159,7 @@ export function BranchSelector({
                 <span className="branch-card-arrow">→</span>
                 <p>{branch.address || "Address not configured"}</p>
                 <span className="branch-card-cuisine">
-                  {index === 0
+                  {/temple road/i.test(branch.name)
                     ? "Traditional Pakistani cuisine · Chargha · Karahi · BBQ"
                     : "Expanded menu · Fast food · Dahi bhallay · Desi favorites"}
                 </span>

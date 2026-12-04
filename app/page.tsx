@@ -300,6 +300,42 @@ export default async function Home({
           )}
         </section>
 
+        <section className="bg-stone-950 py-16 text-white sm:py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.24em] text-amber-300">
+                  A better way to order
+                </p>
+                <h2 className="mt-3 max-w-5xl text-4xl font-black leading-[1.04] tracking-tight sm:text-5xl lg:text-6xl">
+                  From our kitchen to your table.
+                </h2>
+              </div>
+              <Link
+                className="button-lift inline-flex min-h-14 shrink-0 items-center justify-center rounded-full border border-white/40 px-6 py-3 text-sm font-black text-white transition hover:border-amber-300 hover:bg-amber-300 hover:text-stone-950"
+                href="/track"
+              >
+                Track an order
+              </Link>
+            </div>
+
+            <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4 lg:gap-5">
+              {[
+                ["01", "Choose your branch", "Pick Temple Road or Guldasht Town to see that kitchen’s menu."],
+                ["02", "Choose your feast", "Explore chargha, BBQ, fast food, dahi bhallay, and desi favorites."],
+                ["03", "Place your order", "Review your cart, choose delivery or pickup, and confirm."],
+                ["04", "Enjoy the meal", "Follow your order while we prepare your food fresh."],
+              ].map(([number, title, description]) => (
+                <article className="border-t border-white/20 pt-5" key={number}>
+                  <p className="text-sm font-black tracking-[0.18em] text-amber-300">{number}</p>
+                  <h3 className="mt-8 text-xl font-black">{title}</h3>
+                  <p className="mt-3 max-w-sm text-sm leading-6 text-stone-300">{description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* <section className="relative overflow-hidden bg-[#f0eee8] py-16">
           <div className="absolute inset-y-0 right-0 hidden w-1/2 bg-[url('/heera-chargha-bbq.png')] bg-cover bg-center opacity-25 lg:block" />
           <div className="relative mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[.8fr_1fr] lg:items-center">
