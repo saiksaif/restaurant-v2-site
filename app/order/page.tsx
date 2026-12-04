@@ -84,8 +84,6 @@ function OrderPageContent() {
     if (!onlineOrdering) return;
     if (!onlineOrdering.acceptingOrders) {
       clearCart();
-      setCart([]);
-      setCartNotice("");
       return;
     }
     validateCart();
@@ -279,7 +277,7 @@ function OrderPageContent() {
 
   return (
     <>
-      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <main className="order-page mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_420px]">
         <section className="grid content-start gap-4">
           <div>
             <p className="text-sm font-semibold uppercase text-red-700">Order online</p>
@@ -297,7 +295,7 @@ function OrderPageContent() {
               </Link>
             </div>
           ) : null}
-          <section className="rounded-md border border-stone-200 bg-white p-4 shadow-sm">
+          <section className="checkout-cart-card rounded-md border border-stone-200 bg-white p-4 shadow-sm">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
               <h2 className="text-xl font-semibold">Cart items</h2>
               <Link className={`rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-800 hover:border-red-200 hover:text-red-800 ${!acceptingOrders ? "pointer-events-none opacity-50" : ""}`} href="/menu">Add more items</Link>
@@ -324,10 +322,9 @@ function OrderPageContent() {
               )) : (
                 <div className="rounded-md border border-dashed border-stone-300 bg-stone-50 p-8 text-center">
                   <div className="text-lg font-semibold text-stone-950">Your cart is empty</div>
-                  <p className="mt-2 text-sm leading-6 text-stone-600">Add items from the menu or deals page, then return here to finish checkout.</p>
+                  <p className="mt-2 text-sm leading-6 text-stone-600">Add items from the menu, then return here to finish checkout.</p>
                   <div className="mt-5 flex flex-wrap justify-center gap-3">
                     <Link className="rounded-full bg-red-700 px-5 py-2 text-sm font-semibold text-white hover:bg-red-800" href="/menu">Browse menu</Link>
-                    <Link className="rounded-full border border-stone-300 px-5 py-2 text-sm font-semibold text-stone-800 hover:border-red-200 hover:text-red-800" href="/deals">View deals</Link>
                   </div>
                 </div>
               )}
@@ -335,7 +332,7 @@ function OrderPageContent() {
           </section>
         </section>
 
-        <aside className="rounded-md border border-stone-200 bg-white p-4 shadow-sm lg:sticky lg:top-20 lg:self-start">
+        <aside className="checkout-panel rounded-md border border-stone-200 bg-white p-4 shadow-sm lg:sticky lg:top-20 lg:self-start">
           <h2 className="text-xl font-semibold">{fulfillmentType === "delivery" ? "Delivery checkout" : "Pickup checkout"}</h2>
 
           <div className="mt-4 grid grid-cols-2 rounded-full border border-stone-200 bg-stone-100 p-1 text-sm font-semibold">
