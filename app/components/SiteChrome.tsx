@@ -46,10 +46,14 @@ function BottomIcon({ kind }: { kind: "menu" | "track" }) {
 }
 
 export function SiteHeader() {
+  const { config } = useOrderAvailability();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileMenuClosing, setMobileMenuClosing] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const timing = config?.onlineOrdering
+    ? `${config.onlineOrdering.startLabel} – ${config.onlineOrdering.endLabel}`
+    : "2:00 PM – 4:00 AM";
   const branchQuery = selectedBranch
     ? `?branch=${encodeURIComponent(selectedBranch.slug)}`
     : "";
