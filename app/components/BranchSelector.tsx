@@ -17,10 +17,22 @@ export function BranchSelector({
   const [branches, setBranches] = useState<Branch[]>([]);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [branchesLoaded, setBranchesLoaded] = useState(false);
   useEffect(() => {
     getBranches()
-      .then(setBranches)
-      .catch(() => setMessage("Unable to load branches."));
+      .then((availableBranches) => {
+        setBranches(availableBranches);
+        setBranchesLoaded(true);
+        const storedBranch = window.localStorage.getItem("public_branch_slug");
+        if (storedBranch && !availableBranches.some((branch) => branch.slug === storedBranch)) {
+          window.localStorage.removeItem("public_branch_slug");
+          window.dispatchEvent(new Event("public-branch-change"));
+        }
+      })
+      .catch(() => {
+        setMessage("Unable to load branches.");
+        setBranchesLoaded(true);
+      });
   }, []);
   const orderedBranches = [...branches].sort((a, b) => {
     const branchPriority = (name: string) => {
@@ -172,8 +184,11 @@ export function BranchSelector({
             </button>
           ))}
         </div>
-        {!branches.length && !message ? (
+        {!branchesLoaded ? (
           <div className="branch-selector-loading">Loading branches…</div>
+        ) : null}
+        {branchesLoaded && !branches.length && !message ? (
+          <p className="branch-selector-message">Online ordering is temporarily unavailable. Please check back soon.</p>
         ) : null}
         {message ? <p className="branch-selector-message">{message}</p> : null}
       </section>

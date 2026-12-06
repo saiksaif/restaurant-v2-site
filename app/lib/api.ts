@@ -333,7 +333,7 @@ export async function getPublicSiteConfig() {
 
 export async function getBranches() {
   const result = await publicApi<{ branches: Branch[] }>("/api/public/branches");
-  return result.branches || [];
+  return (result.branches || []).filter((branch) => branch.is_active);
 }
 
 export type CartValidationResult = {

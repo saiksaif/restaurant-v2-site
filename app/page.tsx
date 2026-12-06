@@ -5,7 +5,7 @@ import { DealDetailsDialog } from "./components/DealDetailsDialog";
 import { OptimizedImage } from "./components/OptimizedImage";
 import { PageShell } from "./components/SiteChrome";
 import { BranchSelector } from "./components/BranchSelector";
-import { dealImageUrl, getHomeData, getPublicSiteConfig, money, productImageUrl } from "./lib/api";
+import { dealImageUrl, getBranches, getHomeData, getPublicSiteConfig, money, productImageUrl } from "./lib/api";
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_TITLE } from "./lib/seo";
 
 export const metadata: Metadata = {
@@ -44,11 +44,13 @@ export default async function Home({
 }: {
   searchParams?: Promise<{ branch?: string }>;
 }) {
-  const branch = String((await searchParams)?.branch || "").trim();
-  const [{ popularItems, deals: visibleDeals, categories }, siteConfig] = await Promise.all([
-    getHomeData(branch || undefined),
+  const requestedBranch = String((await searchParams)?.branch || "").trim();
+  const [branches, siteConfig] = await Promise.all([
+    getBranches().catch(() => []),
     getPublicSiteConfig(),
   ]);
+  const branch = branches.some((item) => item.slug === requestedBranch) ? requestedBranch : "";
+  const { popularItems, deals: visibleDeals, categories } = await getHomeData(branch || undefined);
   const heroItem = popularItems[0];
 
   return (
@@ -56,7 +58,7 @@ export default async function Home({
       <main className="overflow-hidden bg-[#fbfaf7]">
         {!branch ? (
           <div className="px-4 pt-8 sm:px-6">
-            <BranchSelector />
+            <BranchSelector forceOpen />
           </div>
         ) : null}
         <section className="home-hero relative min-h-[86vh] overflow-hidden bg-stone-950 text-white">

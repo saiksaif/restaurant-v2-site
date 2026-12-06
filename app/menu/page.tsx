@@ -31,21 +31,22 @@ export default async function MenuPage({ searchParams }: { searchParams?: Promis
   const params = await searchParams;
   const branch = params?.branch;
   const query = String(params?.q || "").trim().toLowerCase();
+  const branches = await getBranches().catch(() => []);
+  const selectedBranch = branches.find((item) => item.slug === branch);
 
-  if (!branch) {
+  if (!selectedBranch) {
     return (
       <PageShell>
         <main className="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6">
           <header className="menu-page-heading mb-8 max-w-3xl"><p className="home-eyebrow-dark">Order online</p><h1>Choose your branch first.</h1><p>Menus, prices, deals, and availability differ by branch. Select a kitchen to continue.</p></header>
-          <BranchGate />
+          <BranchGate availableBranches={branches.map((item) => item.slug)} />
         </main>
       </PageShell>
     );
   }
 
-  const [deals, menu, branches, siteConfig] = await Promise.all([getDeals(branch), getMenu(branch), getBranches(), getPublicSiteConfig()]);
+  const [deals, menu, siteConfig] = await Promise.all([getDeals(branch), getMenu(branch), getPublicSiteConfig()]);
   const dealsEnabled = siteConfig.websiteDealsEnabled;
-  const selectedBranch = branches.find((item) => item.slug === branch);
   const filteredDeals = query ? deals.filter((deal) => `${deal.name} ${deal.description || ""}`.toLowerCase().includes(query)) : deals;
   const filteredMenu = query ? menu.filter((item) => `${item.name} ${item.category_name || ""} ${item.sub_category_name || ""} ${item.online_description || ""}`.toLowerCase().includes(query)) : menu;
   const grouped = new Map<string, typeof filteredMenu>();
