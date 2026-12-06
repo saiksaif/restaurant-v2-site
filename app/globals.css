@@ -242,8 +242,9 @@ img { display: block; }
 .about-values span { color: var(--orange-dark); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; }
 .about-values h3 { margin-top: 1.6rem; font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.5rem; font-weight: 700; }
 .about-values p { margin-top: 0.5rem; color: var(--muted); font-size: 0.84rem; line-height: 1.6; }
-.contact-logo-art { width: min(8rem, 24vw); height: auto; object-fit: contain; }
-.contact-layout { display: grid; grid-template-columns: 1fr 0.75fr; gap: 2rem; margin-top: 2.5rem; }
+.contact-heading .about-title { max-width: none; margin-top: 0.7rem; font-size: clamp(3rem, 7vw, 6.2rem); line-height: 0.95; white-space: nowrap; }
+.contact-layout { display: grid; grid-template-columns: 1fr 0.95fr; align-items: center; gap: 2rem clamp(1.5rem, 4vw, 3.5rem); margin-top: 2.5rem; }
+.contact-left-column { display: grid; align-content: center; gap: 2rem; min-width: 0; }
 .contact-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
 .contact-info-grid article { display: grid; align-content: start; gap: 0.55rem; border-top: 1px solid var(--line); padding-top: 1rem; }
 .contact-info-grid article:first-child, .contact-info-grid article:nth-child(2) { border-top: 0; padding-top: 0; }
@@ -252,10 +253,22 @@ img { display: block; }
 .contact-info-grid article h2 { font-size: 1rem; font-weight: 800; line-height: 1.5; }
 .contact-info-grid article p { color: var(--muted); font-size: 0.8rem; line-height: 1.6; }
 .contact-info-grid article .reference-hero-actions { margin-top: 0.4rem; }
-.contact-feast { width: 100%; height: 100%; min-height: 22rem; object-fit: cover; }
-.track-page { display: grid; grid-template-columns: 0.7fr 1fr; gap: 3rem; }
-.track-page > section:first-child .about-title { margin-top: 0.7rem; }
-.track-form { display: grid; gap: 0.7rem; max-width: 23rem; margin-top: 1.6rem; padding: 1.1rem; border: 1px solid var(--line); background: var(--surface); }
+.contact-secondary-info { display: grid; align-content: start; gap: 1.5rem; }
+.contact-secondary-info article { display: grid; align-content: start; justify-items: start; gap: 0.55rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.contact-secondary-info article h2 { font-size: 1rem; font-weight: 800; line-height: 1.5; }
+.contact-secondary-info article p { color: var(--muted); font-size: 0.8rem; line-height: 1.6; }
+.contact-secondary-info .reference-hero-actions { margin-top: 0.4rem; }
+.contact-visit-address { color: var(--ink) !important; font-weight: 800; }
+.contact-location { display: grid; align-content: center; justify-items: stretch; gap: 0.8rem; min-width: 0; }
+.contact-location > .reference-button { width: 100%; }
+.contact-map-frame { width: 100%; min-height: 23rem; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.contact-map-frame iframe { display: block; width: 100%; height: 23rem; border: 0; }
+.track-page { display: block; }
+.track-heading .about-title { max-width: none; margin-top: 0.7rem; font-size: clamp(3rem, 6vw, 6.2rem); line-height: 0.95; white-space: nowrap; }
+.track-content-grid { display: flex; align-items: center; justify-content: space-between; gap: clamp(1rem, 4vw, 3rem); margin-top: 1.6rem; }
+.track-lookup { width: 41%; min-width: 0; }
+.track-result { width: 55%; min-width: 0; }
+.track-form { display: grid; gap: 0.7rem; width: 100%; max-width: none; margin-top: 0; padding: 1.1rem; border: 1px solid var(--line); background: var(--surface); }
 .track-form input { min-height: 2.9rem; border: 1px solid var(--line); border-radius: 1px; background: var(--paper); padding: 0.75rem; outline: none; }
 .track-form input:focus { border-color: var(--orange-dark); box-shadow: 0 0 0 2px rgb(217 138 37 / 0.18); }
 .track-result { min-height: 23rem; border: 1px solid var(--line); background: var(--surface); padding: 1.25rem; }
@@ -404,12 +417,15 @@ img { display: block; }
   .reference-editorial h2 { font-size: clamp(3rem, 13vw, 4.5rem); }
   .about-values { grid-template-columns: 1fr; gap: 1.5rem; }
   .about-values h3 { margin-top: 0.9rem; }
+  .contact-heading .about-title { font-size: clamp(2.8rem, 12vw, 4.4rem); white-space: normal; }
   .contact-layout { grid-template-columns: 1fr; gap: 2rem; }
+  .contact-info-grid { grid-template-columns: 1fr; }
   .contact-info-grid { grid-template-columns: 1fr; gap: 1.2rem; }
   .contact-info-grid article:first-child, .contact-info-grid article:nth-child(2) { border-top: 1px solid var(--line); padding-top: 1rem; }
-  .contact-logo-art { width: 5.5rem; }
-  .contact-feast { min-height: 18rem; }
-  .track-page { grid-template-columns: 1fr; gap: 2rem; }
+  .contact-map-frame, .contact-map-frame iframe { min-height: 18rem; height: 18rem; }
+  .track-content-grid { flex-direction: column; gap: 1.5rem; }
+  .track-lookup, .track-result { width: 100%; }
+  .track-heading .about-title { font-size: clamp(2.8rem, 12vw, 4.4rem); white-space: normal; }
   .track-result { min-height: 16rem; padding: 0.9rem; }
   .order-page { padding-top: 2rem; padding-bottom: 2.5rem; }
   .order-page > section > div:first-child h1 { font-size: clamp(3rem, 13vw, 4.4rem); }

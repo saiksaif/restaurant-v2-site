@@ -51,18 +51,22 @@ function TrackContent() {
 
   return (
     <main className="track-page reference-section">
-      <section>
+      <header className="track-heading">
         <p className="reference-eyebrow">Track order</p>
         <div className="about-title text-xl">Know where your order is.</div>
-        <form className="track-form" onSubmit={submit}>
-          <input className="rounded-md border border-stone-200 px-3 py-2" required placeholder="Order code" value={code} onChange={(event) => setCode(event.target.value)} />
-          <input className="rounded-md border border-stone-200 px-3 py-2" required placeholder="Phone number" value={phone} onChange={(event) => setPhone(event.target.value)} />
-          <button className="reference-button" disabled={busy}>{busy ? "Checking..." : "Track order"}</button>
-        </form>
-        {error ? <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div> : null}
-      </section>
+      </header>
 
-      <section className="track-result">
+      <div className="track-content-grid ">
+        <section className="track-lookup">
+          <form className="track-form" onSubmit={submit}>
+            <input className="rounded-md border border-stone-200 px-3 py-2" required placeholder="Order code" value={code} onChange={(event) => setCode(event.target.value)} />
+            <input className="rounded-md border border-stone-200 px-3 py-2" required placeholder="Phone number" value={phone} onChange={(event) => setPhone(event.target.value)} />
+            <button className="reference-button" disabled={busy}>{busy ? "Checking..." : "Track order"}</button>
+          </form>
+          {error ? <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div> : null}
+        </section>
+
+        <section className="track-result">
         {order ? (
           <div>
             <div className="flex items-start justify-between gap-4">
@@ -105,7 +109,8 @@ function TrackContent() {
             Enter your order code and phone number to see the current status.
           </div>
         )}
-      </section>
+        </section>
+      </div>
     </main>
   );
 }
