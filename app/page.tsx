@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AddToCartButton } from "./components/AddToCartButton";
 import { DealDetailsDialog } from "./components/DealDetailsDialog";
 import { OptimizedImage } from "./components/OptimizedImage";
-import { PageShell } from "./components/SiteChrome";
+import { PageShell } from "./components/PageShell";
 import { BranchSelector } from "./components/BranchSelector";
 import { dealImageUrl, getBranches, getHomeData, getPublicSiteConfig, money, productImageUrl } from "./lib/api";
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_TITLE } from "./lib/seo";
@@ -45,16 +45,20 @@ export default async function Home({
   searchParams?: Promise<{ branch?: string }>;
 }) {
   const requestedBranch = String((await searchParams)?.branch || "").trim();
-  const [branches, siteConfig] = await Promise.all([
-    getBranches().catch(() => []),
-    getPublicSiteConfig(),
+  const branches = await getBranches().catch(() => null);
+  const branch = branches?.some((item) => item.slug === requestedBranch) ? requestedBranch : "";
+  const [{ popularItems, deals: visibleDeals, categories }, siteConfig] = await Promise.all([
+    getHomeData(branch || undefined),
+    getPublicSiteConfig(branch || undefined),
   ]);
-  const branch = branches.some((item) => item.slug === requestedBranch) ? requestedBranch : "";
-  const { popularItems, deals: visibleDeals, categories } = await getHomeData(branch || undefined);
   const heroItem = popularItems[0];
 
   return (
-    <PageShell>
+    <PageShell
+      initialConfig={siteConfig}
+      initialBranches={branches}
+      activeBranchSlug={requestedBranch ? branch || null : undefined}
+    >
       <main className="overflow-hidden bg-[#fbfaf7]">
         {!branch ? (
           <div className="px-4 pt-8 sm:px-6">

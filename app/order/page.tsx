@@ -7,7 +7,7 @@ import { DeliveryConfig, DeliveryRoute, dealImageUrl, money, productImageUrl, pu
 import { StoredCartItem, changeCartItemQuantity, clearCart, readCart, writeCart } from "../lib/cart";
 import { OptimizedImage } from "../components/OptimizedImage";
 import { useOrderAvailability } from "../components/OrderAvailability";
-import { PageShell } from "../components/SiteChrome";
+import { PageFrame } from "../components/SiteChrome";
 
 type PinLocation = { latitude: number; longitude: number };
 type LocationStatus = "idle" | "requesting" | "granted" | "denied" | "insecure" | "unavailable";
@@ -450,8 +450,8 @@ function OrderPageContent() {
 
 export default function OrderPage() {
   return (
-    <PageShell>
+    <PageFrame>
       <OrderPageContent />
-    </PageShell>
+    </PageFrame>
   );
 }

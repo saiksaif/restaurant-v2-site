@@ -4,11 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { CartToast, OrderLinkWithCount } from "./CartStatus";
-import {
-  OrderAvailabilityProvider,
-  useOrderAvailability,
-} from "./OrderAvailability";
-import { getBranches, type Branch } from "../lib/api";
+import { useOrderAvailability } from "./OrderAvailability";
 
 const links = [
   ["/menu", "Menu"],
@@ -46,10 +42,9 @@ function BottomIcon({ kind }: { kind: "menu" | "track" }) {
 }
 
 export function SiteHeader() {
-  const { config } = useOrderAvailability();
+  const { config, selectedBranch } = useOrderAvailability();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileMenuClosing, setMobileMenuClosing] = useState(false);
-  const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const timing = config?.onlineOrdering
     ? `${config.onlineOrdering.startLabel} – ${config.onlineOrdering.endLabel}`
@@ -69,17 +64,6 @@ export function SiteHeader() {
       closeTimerRef.current = null;
     }, 180);
   }, [mobileMenuClosing, mobileMenuOpen]);
-
-  useEffect(() => {
-    const slug = window.localStorage.getItem("public_branch_slug");
-    if (slug) {
-      getBranches()
-        .then((branches) =>
-          setSelectedBranch(branches.find((branch) => branch.slug === slug) || null),
-        )
-        .catch(() => {});
-    }
-  }, []);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -107,7 +91,7 @@ export function SiteHeader() {
       <header className="site-header">
         <div className="site-header-inner">
           <Link className="site-brand" href={branchAwareHref("/")} aria-label="Heera Chargha home">
-            <span className="site-brand-mark"><img alt="" src="/logo.jpeg" /></span>
+            <span className="site-brand-mark"><img alt="" src="/heera-chargha-logo-color.png" /></span>
             <span className="site-brand-name">Heera <strong>Chargha</strong></span>
           </Link>
           <nav className="site-nav" aria-label="Primary navigation">
@@ -136,7 +120,7 @@ export function SiteHeader() {
           <div className="mobile-menu-drawer">
             <div className="mobile-drawer-head">
               <Link className="site-brand" href={branchAwareHref("/")} onClick={closeMobileMenu}>
-                <span className="site-brand-mark"><img alt="" src="/logo.jpeg" /></span>
+                <span className="site-brand-mark"><img alt="" src="/heera-chargha-logo-color.png" /></span>
                 <span className="site-brand-name">Heera <strong>Chargha</strong></span>
               </Link>
               <button className="mobile-close-button" type="button" aria-label="Close navigation" onClick={closeMobileMenu}><CloseIcon /></button>
@@ -166,38 +150,17 @@ export function MobileBottomNav() {
 }
 
 export function SiteFooter() {
-  const { config } = useOrderAvailability();
-  const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
+  const { config, selectedBranch } = useOrderAvailability();
   const timing = config?.onlineOrdering
     ? `${config.onlineOrdering.startLabel} – ${config.onlineOrdering.endLabel}`
     : "2:00 PM – 4:00 AM";
-
-  useEffect(() => {
-    const loadSelectedBranch = () => {
-      const slug = window.localStorage.getItem("public_branch_slug");
-      if (!slug) {
-        setSelectedBranch(null);
-        return;
-      }
-      getBranches()
-        .then((branches) => setSelectedBranch(branches.find((branch) => branch.slug === slug) || null))
-        .catch(() => setSelectedBranch(null));
-    };
-    loadSelectedBranch();
-    window.addEventListener("storage", loadSelectedBranch);
-    window.addEventListener("public-branch-change", loadSelectedBranch);
-    return () => {
-      window.removeEventListener("storage", loadSelectedBranch);
-      window.removeEventListener("public-branch-change", loadSelectedBranch);
-    };
-  }, []);
 
   return (
     <footer className="site-footer">
       <div className="site-footer-main">
         <div className="site-footer-intro">
           <Link className="footer-brand" href="/" aria-label="Heera Chargha home">
-            <img src="/logo.jpeg" alt="" />
+            <img src="/heera-chargha-logo-color.png" alt="" />
             <span>Heera <strong>Chargha</strong></span>
           </Link>
           <h2>Gather round.<br /><em>The good food’s here.</em></h2>
@@ -227,15 +190,13 @@ export function SiteFooter() {
   );
 }
 
-export function PageShell({ children }: { children: ReactNode }) {
+export function PageFrame({ children }: { children: ReactNode }) {
   return (
-    <OrderAvailabilityProvider>
-      <div className="site-page">
-        <SiteHeader />
-        <div className="site-content">{children}</div>
-        <SiteFooter />
-        <MobileBottomNav />
-      </div>
-    </OrderAvailabilityProvider>
+    <div className="site-page">
+      <SiteHeader />
+      <div className="site-content">{children}</div>
+      <SiteFooter />
+      <MobileBottomNav />
+    </div>
   );
 }

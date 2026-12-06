@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Branch } from "../lib/api";
-import { getBranches, publicApi } from "../lib/api";
+import { publicApi } from "../lib/api";
 import { clearCart, readCart } from "../lib/cart";
+import { storePublicBranch } from "../lib/branch-selection";
+import { useOrderAvailability } from "./OrderAvailability";
 
 export function BranchSelector({
   forceOpen = false,
@@ -14,26 +16,9 @@ export function BranchSelector({
   redirectPath?: string;
 }) {
   const router = useRouter();
-  const [branches, setBranches] = useState<Branch[]>([]);
+  const { branches, branchesReady, branchesFailed } = useOrderAvailability();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  const [branchesLoaded, setBranchesLoaded] = useState(false);
-  useEffect(() => {
-    getBranches()
-      .then((availableBranches) => {
-        setBranches(availableBranches);
-        setBranchesLoaded(true);
-        const storedBranch = window.localStorage.getItem("public_branch_slug");
-        if (storedBranch && !availableBranches.some((branch) => branch.slug === storedBranch)) {
-          window.localStorage.removeItem("public_branch_slug");
-          window.dispatchEvent(new Event("public-branch-change"));
-        }
-      })
-      .catch(() => {
-        setMessage("Unable to load branches.");
-        setBranchesLoaded(true);
-      });
-  }, []);
   const orderedBranches = [...branches].sort((a, b) => {
     const branchPriority = (name: string) => {
       if (/temple road/i.test(name)) return 0;
@@ -54,11 +39,11 @@ export function BranchSelector({
     // branch query. Menu/deals can still restore the saved branch automatically.
     if (forceOpen || redirectPath === "/") return;
     const storedBranch = window.localStorage.getItem("public_branch_slug");
-    if (storedBranch)
+    if (storedBranch && branches.some((branch) => branch.slug === storedBranch))
       router.replace(
         `${redirectPath}?branch=${encodeURIComponent(storedBranch)}`,
       );
-  }, [forceOpen, redirectPath, router]);
+  }, [branches, forceOpen, redirectPath, router]);
   function choose(branch: Branch) {
     const currentBranch = window.localStorage.getItem("public_branch_slug");
     if (currentBranch && currentBranch !== branch.slug && readCart().length) {
@@ -68,8 +53,7 @@ export function BranchSelector({
       if (!confirmed) return;
       clearCart();
     }
-    window.localStorage.setItem("public_branch_slug", branch.slug);
-    window.dispatchEvent(new Event("public-branch-change"));
+    storePublicBranch(branch.slug);
     router.push(`${redirectPath}?branch=${encodeURIComponent(branch.slug)}`);
   }
   async function nearest() {
@@ -123,7 +107,7 @@ export function BranchSelector({
                 <img
                   alt="Heera Chargha logo"
                   className="branch-selector-logo"
-                  src="/logo.jpeg"
+                  src="/heera-chargha-logo-color.png"
                 />
               </div>
               <div>
@@ -184,10 +168,13 @@ export function BranchSelector({
             </button>
           ))}
         </div>
-        {!branchesLoaded ? (
+        {!branchesReady ? (
           <div className="branch-selector-loading">Loading branches…</div>
         ) : null}
-        {branchesLoaded && !branches.length && !message ? (
+        {branchesReady && branchesFailed ? (
+          <p className="branch-selector-message">Unable to load branches.</p>
+        ) : null}
+        {branchesReady && !branchesFailed && !branches.length && !message ? (
           <p className="branch-selector-message">Online ordering is temporarily unavailable. Please check back soon.</p>
         ) : null}
         {message ? <p className="branch-selector-message">{message}</p> : null}

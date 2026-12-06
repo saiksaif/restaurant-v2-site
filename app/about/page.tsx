@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageShell } from "../components/SiteChrome";
+import { PageShell } from "../components/PageShell";
 
 export const metadata: Metadata = { title: "Our Story", description: "Learn about Heera Chargha and its traditional Pakistani food." , alternates: { canonical: "/about" } };
 

@@ -65,7 +65,7 @@ const restaurantJsonLd = {
   alternateName: "Heera Chargha",
   url: SITE_URL,
   image: absoluteUrl(DEFAULT_OG_IMAGE),
-  logo: absoluteUrl("/logo.jpeg"),
+  logo: absoluteUrl("/heera-chargha-logo-color.png"),
   telephone: "+923244442922",
   priceRange: "Rs",
   servesCuisine: ["Fast food", "Fried chicken", "Burgers", "Pizza"],

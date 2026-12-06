@@ -3,7 +3,7 @@
 import { FormEvent, Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { OnlineOrder, money, publicApi } from "../lib/api";
-import { PageShell } from "../components/SiteChrome";
+import { PageFrame } from "../components/SiteChrome";
 
 const deliverySteps = ["pending", "accepted", "preparing", "out_for_delivery", "delivered"];
 const pickupSteps = ["pending", "accepted", "preparing", "ready_for_pickup", "picked_up"];
@@ -112,10 +112,10 @@ function TrackContent() {
 
 export default function TrackPage() {
   return (
-    <PageShell>
+    <PageFrame>
       <Suspense fallback={<main className="mx-auto max-w-5xl px-4 py-12 text-stone-500">Loading tracker...</main>}>
         <TrackContent />
       </Suspense>
-    </PageShell>
+    </PageFrame>
   );
 }

@@ -327,8 +327,15 @@ export async function getDeal(slug: string, branchSlug?: string) {
   }
 }
 
-export async function getPublicSiteConfig() {
-  return await publicApi<PublicSiteConfig>("/api/public/site-config");
+export async function getPublicSiteConfig(branchSlug?: string) {
+  try {
+    return await publicApi<PublicSiteConfig>(branchPath("/api/public/site-config", branchSlug));
+  } catch (error) {
+    if (branchSlug && error instanceof Error && error.message === "Branch not found or inactive") {
+      return await publicApi<PublicSiteConfig>("/api/public/site-config");
+    }
+    throw error;
+  }
 }
 
 export async function getBranches() {

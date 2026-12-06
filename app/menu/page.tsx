@@ -4,7 +4,7 @@ import { DealGrid } from "../components/DealGrid";
 import { MenuCartSummary } from "../components/MenuCartSummary";
 import { MenuGrid } from "../components/MenuGrid";
 import { MenuSectionTabs } from "../components/MenuSectionTabs";
-import { PageShell } from "../components/SiteChrome";
+import { PageShell } from "../components/PageShell";
 import { getBranches, getDeals, getMenu, getPublicSiteConfig } from "../lib/api";
 import { BranchGate } from "../components/BranchGate";
 import { DEFAULT_OG_IMAGE } from "../lib/seo";
@@ -31,21 +31,21 @@ export default async function MenuPage({ searchParams }: { searchParams?: Promis
   const params = await searchParams;
   const branch = params?.branch;
   const query = String(params?.q || "").trim().toLowerCase();
-  const branches = await getBranches().catch(() => []);
-  const selectedBranch = branches.find((item) => item.slug === branch);
+  const branches = await getBranches().catch(() => null);
+  const selectedBranch = branches?.find((item) => item.slug === branch);
 
   if (!selectedBranch) {
     return (
-      <PageShell>
+      <PageShell initialBranches={branches}>
         <main className="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6">
           <header className="menu-page-heading mb-8 max-w-3xl"><p className="home-eyebrow-dark">Order online</p><h1>Choose your branch first.</h1><p>Menus, prices, deals, and availability differ by branch. Select a kitchen to continue.</p></header>
-          <BranchGate availableBranches={branches.map((item) => item.slug)} />
+          <BranchGate availableBranches={branches?.map((item) => item.slug) || []} />
         </main>
       </PageShell>
     );
   }
 
-  const [deals, menu, siteConfig] = await Promise.all([getDeals(branch), getMenu(branch), getPublicSiteConfig()]);
+  const [deals, menu, siteConfig] = await Promise.all([getDeals(branch), getMenu(branch), getPublicSiteConfig(branch)]);
   const dealsEnabled = siteConfig.websiteDealsEnabled;
   const filteredDeals = query ? deals.filter((deal) => `${deal.name} ${deal.description || ""}`.toLowerCase().includes(query)) : deals;
   const filteredMenu = query ? menu.filter((item) => `${item.name} ${item.category_name || ""} ${item.sub_category_name || ""} ${item.online_description || ""}`.toLowerCase().includes(query)) : menu;
@@ -68,7 +68,7 @@ export default async function MenuPage({ searchParams }: { searchParams?: Promis
   const sections = [...(dealsEnabled ? [{ id: "deals", label: "Deals", children: [] }] : []), ...menuSections];
 
   return (
-    <PageShell>
+    <PageShell initialConfig={siteConfig} initialBranches={branches} activeBranchSlug={branch}>
       <main className="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6">
         <header className="menu-page-heading mb-8">
           <div><p className="home-eyebrow-dark">Order online</p><h1>{selectedBranch?.name || "Heera Chargha menu"}</h1><p>{selectedBranch?.address || "Choose from the branch menu and order for delivery or pickup."}</p></div>
