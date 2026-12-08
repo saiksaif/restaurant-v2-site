@@ -5,6 +5,7 @@ import { DealDetailsDialog } from "./components/DealDetailsDialog";
 import { OptimizedImage } from "./components/OptimizedImage";
 import { PageShell } from "./components/PageShell";
 import { BranchSelector } from "./components/BranchSelector";
+import { BranchLocationTabs, type BranchLocation } from "./components/BranchLocationTabs";
 import { dealImageUrl, getBranches, getHomeData, getPublicSiteConfig, money, productImageUrl } from "./lib/api";
 import { getBranchMapLocation } from "./lib/branch-maps";
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_TITLE } from "./lib/seo";
@@ -54,22 +55,51 @@ export default async function Home({
   ]);
   const heroItem = popularItems[0];
   const locationBranch = branches?.find((item) => item.slug === (branch || branches?.[0]?.slug)) || null;
-  const branchAddress = siteConfig.address || locationBranch?.address || "";
-  const branchCenter = siteConfig.delivery.center || (
-    locationBranch?.latitude != null && locationBranch?.longitude != null
-      && Number.isFinite(Number(locationBranch.latitude)) && Number.isFinite(Number(locationBranch.longitude))
-      ? { latitude: Number(locationBranch?.latitude), longitude: Number(locationBranch?.longitude) }
-      : null
-  );
-  const branchName = locationBranch?.name || "";
-  const exactBranchLocation = getBranchMapLocation(branchName, locationBranch?.slug);
-  const mapCenter = exactBranchLocation || branchCenter;
-  const mapEmbedUrl = exactBranchLocation?.embed || (branchCenter
-    ? `https://www.google.com/maps?q=${branchCenter.latitude},${branchCenter.longitude}&z=16&output=embed`
-    : null);
-  const mapLinkUrl = mapCenter
-    ? `https://www.google.com/maps/search/?api=1&query=${mapCenter.latitude},${mapCenter.longitude}`
-    : null;
+  const branchLocations: BranchLocation[] = (branches || []).map((item) => {
+    const exactLocation = getBranchMapLocation(item.name, item.slug);
+    const hasCoordinates = item.latitude != null && item.longitude != null
+      && Number.isFinite(Number(item.latitude)) && Number.isFinite(Number(item.longitude));
+    const coordinates = hasCoordinates ? `${item.latitude},${item.longitude}` : "";
+    const address = item.address || (item.id === locationBranch?.id ? siteConfig.address : "") || "";
+    return {
+      id: item.id,
+      name: item.name,
+      address,
+      embedUrl: exactLocation?.embed || (coordinates
+        ? `https://www.google.com/maps?q=${coordinates}&z=16&output=embed`
+        : `https://www.google.com/maps?q=${encodeURIComponent(address || item.name)}&output=embed`),
+      directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates || address || item.name)}`,
+    };
+  });
+  if (!branchLocations.length && locationBranch) {
+    const exactLocation = getBranchMapLocation(locationBranch.name, locationBranch.slug);
+    const center = siteConfig.delivery.center;
+    const coordinates = center ? `${center.latitude},${center.longitude}` : "";
+    const address = siteConfig.address || locationBranch.address || "";
+    branchLocations.push({
+      id: locationBranch.id,
+      name: locationBranch.name,
+      address,
+      embedUrl: exactLocation?.embed || (coordinates
+        ? `https://www.google.com/maps?q=${coordinates}&z=16&output=embed`
+        : `https://www.google.com/maps?q=${encodeURIComponent(address || locationBranch.name)}&output=embed`),
+      directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates || address || locationBranch.name)}`,
+    });
+  }
+  if (!branchLocations.length) {
+    const center = siteConfig.delivery.center;
+    const coordinates = center ? `${center.latitude},${center.longitude}` : "";
+    const address = siteConfig.address || "";
+    branchLocations.push({
+      id: 0,
+      name: siteConfig.restaurantName || "Heera Chargha",
+      address,
+      embedUrl: coordinates
+        ? `https://www.google.com/maps?q=${coordinates}&z=16&output=embed`
+        : `https://www.google.com/maps?q=${encodeURIComponent(address || "Heera Chargha")}&output=embed`,
+      directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates || address || "Heera Chargha")}`,
+    });
+  }
 
   return (
     <PageShell
@@ -382,26 +412,11 @@ export default async function Home({
           <div className="grid gap-8 lg:grid-cols-[0.75fr_1fr] lg:items-center">
             <div className="section-heading animate-rise">
               <div className="text-4xl font-bold">Our location</div>
-              <h2>{locationBranch?.name || "Find Heera Chargha near you."}</h2>
-              <div className="mt-6 grid gap-3 text-sm leading-6 text-stone-600">
-                <p>
-                  {branchAddress || "Visit Heera Chargha for traditional chargha, BBQ, sajji, karahi, and fresh Pakistani food."}
-                </p>
-                <p className="font-black uppercase tracking-[0.18em] text-red-700">
-                  {siteConfig.phone ? `Call ${siteConfig.phone}` : "Heera Chargha"}
-                </p>
-              </div>
+              <h2>Find your nearest Heera Chargha.</h2>
+              <p className="mt-6 max-w-lg text-sm leading-6 text-stone-600">
+                Choose a branch to view its location and get directions.
+              </p>
               <div className="mt-7 flex flex-wrap gap-3">
-                {mapLinkUrl ? (
-                  <a
-                    className="button-lift inline-flex rounded-full bg-red-700 px-6 py-3 text-sm font-black text-white shadow-[4px_4px_0_#1c1917] hover:bg-red-800"
-                    href={mapLinkUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Get directions
-                  </a>
-                ) : null}
                 <Link
                   className="button-lift inline-flex rounded-full border border-stone-300 px-6 py-3 text-sm font-black text-stone-900 hover:border-red-700 hover:text-red-700"
                   href="/order"
@@ -412,21 +427,11 @@ export default async function Home({
             </div>
 
             <div className="animate-card overflow-hidden rounded-md border-4 border-stone-950 bg-stone-950 shadow-[10px_10px_0_#f7c928]">
-              {mapEmbedUrl ? (
-                <iframe
-                  allowFullScreen
-                  className="h-[360px] w-full sm:h-[450px]"
-                  loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  src={mapEmbedUrl}
-                  style={{ border: 0 }}
-                  title={`${locationBranch?.name || "Heera Chargha"} location on Google Maps`}
-                />
-              ) : (
-                <div className="flex min-h-[360px] items-center justify-center px-6 text-center text-sm text-stone-200 sm:min-h-[450px]">
-                  Set this branch’s latitude and longitude in Branch settings to show its map.
-                </div>
-              )}
+              <BranchLocationTabs
+                branches={branchLocations}
+                initialBranchId={locationBranch?.id}
+                frameClassName="home-map-frame"
+              />
             </div>
           </div>
         </section>

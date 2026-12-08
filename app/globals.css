@@ -177,6 +177,17 @@ img { display: block; }
 .home-location-copy > p:not(.home-section-label) { max-width: 29rem; margin: 1.2rem 0 1.65rem; color: var(--muted); font-size: 0.86rem; line-height: 1.7; }
 .home-map-frame { min-height: 25rem; overflow: hidden; border: 1px solid var(--line); background: var(--paper-deep); }
 .home-map-frame iframe { display: block; width: 100%; height: 100%; min-height: 25rem; border: 0; filter: saturate(0.72) sepia(0.1); }
+.branch-location-tabs { min-width: 0; }
+.branch-location-tab-list { display: flex; gap: 0.4rem; overflow-x: auto; border-bottom: 1px solid var(--line); background: var(--surface); padding: 0.55rem 0.65rem 0; }
+.branch-location-tab { position: relative; flex: 0 0 auto; border: 0; border-bottom: 3px solid transparent; background: transparent; padding: 0.75rem 0.9rem 0.65rem; color: var(--muted); cursor: pointer; font-size: 0.76rem; font-weight: 800; transition: color 160ms ease, border-color 160ms ease; }
+.branch-location-tab:hover, .branch-location-tab[aria-selected="true"] { color: var(--ink); }
+.branch-location-tab[aria-selected="true"] { border-bottom-color: var(--orange); }
+.branch-location-tab:focus-visible { outline-offset: -3px; }
+.branch-location-panel:focus-visible { outline-offset: -4px; }
+.branch-location-details { display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: var(--surface); padding: 0.9rem 1rem; }
+.branch-location-details h3 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.25rem; font-weight: 700; line-height: 1.1; }
+.branch-location-details p { margin-top: 0.3rem; color: var(--muted); font-size: 0.72rem; line-height: 1.5; }
+.branch-location-details .reference-button { flex: 0 0 auto; }
 
 /* Shared editorial page structure. */
 .reference-hero { background: var(--paper); padding: 2.5rem 1rem 4.5rem; }
@@ -392,6 +403,7 @@ img { display: block; }
   .home-category-link { padding: 0.9rem 0.1rem; font-size: 1.65rem; }
   .home-location { grid-template-columns: 1fr; gap: 2rem; padding: 4.3rem 1rem; }
   .home-map-frame, .home-map-frame iframe { min-height: 19rem; }
+  .branch-location-details { align-items: flex-start; flex-direction: column; }
   .site-footer-main { grid-template-columns: 1fr; gap: 3rem; padding: 3.5rem 1rem 2.5rem; }
   .site-footer { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
   .site-footer h2 { margin-top: 1.6rem; font-size: clamp(3rem, 14vw, 4.6rem); }

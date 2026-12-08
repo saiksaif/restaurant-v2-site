@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { PageShell } from "../components/PageShell";
+import { BranchLocationTabs, type BranchLocation } from "../components/BranchLocationTabs";
 import { getBranches, getPublicSiteConfig } from "../lib/api";
 import { getBranchMapLocation } from "../lib/branch-maps";
 
@@ -23,18 +24,37 @@ export default async function ContactPage() {
   const selectedBranch = branches.find((branch) => branch.slug === storedSlug) || branches[0] || null;
   const siteConfig = await getPublicSiteConfig(selectedBranch?.slug).catch(() => null);
 
-  const restaurantAddress = siteConfig?.address || selectedBranch?.address || fallbackAddress;
   const restaurantPhone = siteConfig?.phone || fallbackPhone;
-  const branchLabel = selectedBranch?.name?.replace(/heera\s*chargha/i, "").trim();
-  const visitHeading = branchLabel ? `Visit Heera Chargha ${branchLabel}` : "Visit Heera Chargha";
-  const branchMap = getBranchMapLocation(selectedBranch?.name, selectedBranch?.slug);
-  const mapCenter = branchMap || siteConfig?.delivery.center || null;
-  const mapEmbedUrl = branchMap?.embed || (mapCenter
-    ? `https://www.google.com/maps?q=${mapCenter.latitude},${mapCenter.longitude}&z=16&output=embed`
-    : `https://www.google.com/maps?q=${encodeURIComponent(restaurantAddress)}&output=embed`);
-  const mapHref = mapCenter
-    ? `https://www.google.com/maps/search/?api=1&query=${mapCenter.latitude},${mapCenter.longitude}`
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(restaurantAddress)}`;
+  const branchLocations: BranchLocation[] = branches.map((branch) => {
+    const exactLocation = getBranchMapLocation(branch.name, branch.slug);
+    const hasCoordinates = branch.latitude != null && branch.longitude != null
+      && Number.isFinite(Number(branch.latitude)) && Number.isFinite(Number(branch.longitude));
+    const coordinates = hasCoordinates ? `${branch.latitude},${branch.longitude}` : "";
+    const address = branch.address || (branch.id === selectedBranch?.id ? siteConfig?.address : "") || fallbackAddress;
+    return {
+      id: branch.id,
+      name: branch.name,
+      address,
+      embedUrl: exactLocation?.embed || (coordinates
+        ? `https://www.google.com/maps?q=${coordinates}&z=16&output=embed`
+        : `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`),
+      directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates || address)}`,
+    };
+  });
+  if (!branchLocations.length) {
+    const center = siteConfig?.delivery.center;
+    const coordinates = center ? `${center.latitude},${center.longitude}` : "";
+    const address = siteConfig?.address || fallbackAddress;
+    branchLocations.push({
+      id: 0,
+      name: siteConfig?.restaurantName || "Heera Chargha",
+      address,
+      embedUrl: coordinates
+        ? `https://www.google.com/maps?q=${coordinates}&z=16&output=embed`
+        : `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`,
+      directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates || address)}`,
+    });
+  }
 
   return (
     <PageShell
@@ -73,27 +93,16 @@ export default async function ContactPage() {
                     <Link className="reference-button-outline" href="/track">Track order</Link>
                   </div>
                 </article>
-                <article className="contact-visit">
-                  <span className="reference-eyebrow">Visit</span>
-                  <h2>{visitHeading}</h2>
-                  <p className="contact-visit-address">{restaurantAddress}</p>
-                  <p>Open daily for delivery, pickup, and family meals.</p>
-                </article>
               </div>
             </div>
 
             <section className="contact-location" aria-label="Branch location">
               <span className="reference-eyebrow">Location</span>
-              <div className="contact-map-frame">
-                <iframe
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  src={mapEmbedUrl}
-                  title={`${selectedBranch?.name || "Heera Chargha"} location on Google Maps`}
-                />
-              </div>
-              <a className="reference-button" href={mapHref} target="_blank" rel="noreferrer">Get directions</a>
+              <BranchLocationTabs
+                branches={branchLocations}
+                initialBranchId={selectedBranch?.id}
+                frameClassName="contact-map-frame"
+              />
             </section>
           </div>
         </section>
