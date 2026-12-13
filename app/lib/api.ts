@@ -278,7 +278,7 @@ export async function getMenuPage(params: { category?: string; sub_category?: st
 function apiBaseUrl() {
   if (API_BASE_URL) return API_BASE_URL;
   if (typeof window !== "undefined") {
-    if (window.location.port === "3000" || window.location.port === "3001") {
+    if (["3000", "3001", "6917"].includes(window.location.port)) {
       return `${window.location.protocol}//${window.location.hostname}:7634`;
     }
     return window.location.origin;

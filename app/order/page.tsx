@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Layer, Map, Marker, NavigationControl, Source, type MapMouseEvent, type MarkerDragEvent } from "react-map-gl/maplibre";
 import { DeliveryConfig, DeliveryRoute, dealImageUrl, money, productImageUrl, publicApi, validatePublicCart } from "../lib/api";
@@ -80,14 +80,34 @@ function OrderPageContent() {
     };
   }, []);
 
+  const validateCart = useCallback(async () => {
+    const current = readCart();
+    if (!current.length) return current;
+    const result = await validatePublicCart(current);
+    writeCart(result.items);
+    setCart(result.items);
+    if (result.removed.length) {
+      setCartNotice(`${result.removed.length} unavailable item${result.removed.length === 1 ? "" : "s"} removed from your cart.`);
+    } else {
+      setCartNotice("");
+    }
+    return result.items;
+  }, []);
+
+  const canValidateCart = onlineOrdering?.acceptingOrders;
   useEffect(() => {
-    if (!onlineOrdering) return;
-    if (!onlineOrdering.acceptingOrders) {
+    if (canValidateCart === undefined) return;
+    if (!canValidateCart) {
       clearCart();
       return;
     }
-    validateCart();
-  }, [onlineOrdering?.acceptingOrders]);
+    const timer = window.setTimeout(() => {
+      void validateCart().catch(() => {
+        setCartNotice("Unable to validate your cart. Try again when placing your order.");
+      });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [canValidateCart, validateCart]);
 
   useEffect(() => {
     if (fulfillmentType !== "delivery" || !deliveryConfig?.configured || pin) return;
@@ -146,20 +166,6 @@ function OrderPageContent() {
   function updateQuantity(type: "product" | "deal", id: number, delta: number) {
     if (delta > 0 && !acceptingOrders) return;
     changeCartItemQuantity(type, id, delta);
-  }
-
-  async function validateCart() {
-    const current = readCart();
-    if (!current.length) return current;
-    const result = await validatePublicCart(current);
-    writeCart(result.items);
-    setCart(result.items);
-    if (result.removed.length) {
-      setCartNotice(`${result.removed.length} unavailable item${result.removed.length === 1 ? "" : "s"} removed from your cart.`);
-    } else {
-      setCartNotice("");
-    }
-    return result.items;
   }
 
   function requestCurrentLocation() {

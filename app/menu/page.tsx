@@ -45,8 +45,8 @@ export default async function MenuPage({ searchParams }: { searchParams?: Promis
     );
   }
 
-  const [deals, menu, siteConfig] = await Promise.all([getDeals(branch), getMenu(branch), getPublicSiteConfig(branch)]);
-  const dealsEnabled = siteConfig.websiteDealsEnabled;
+  const [deals, menu, siteConfig] = await Promise.all([getDeals(branch), getMenu(branch), getPublicSiteConfig(branch).catch(() => null)]);
+  const dealsEnabled = siteConfig?.websiteDealsEnabled === true;
   const filteredDeals = query ? deals.filter((deal) => `${deal.name} ${deal.description || ""}`.toLowerCase().includes(query)) : deals;
   const filteredMenu = query ? menu.filter((item) => `${item.name} ${item.category_name || ""} ${item.sub_category_name || ""} ${item.online_description || ""}`.toLowerCase().includes(query)) : menu;
   const grouped = new Map<string, typeof filteredMenu>();

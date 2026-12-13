@@ -22,21 +22,6 @@ export const metadata: Metadata = {
   },
 };
 
-const specialOffers = [
-  [
-    "Free delivery",
-    "On orders above PKR 2,500 within our local delivery zone.",
-  ],
-  [
-    "Student combo",
-    "Show student ID at pickup and get a rotating weekday combo discount.",
-  ],
-  [
-    "Late crunch",
-    "Evening combo pricing on selected chicken burgers after 8 PM.",
-  ],
-];
-
 function sectionDelay(index: number) {
   return { animationDelay: `${index * 90}ms` };
 }
@@ -51,7 +36,7 @@ export default async function Home({
   const branch = branches?.some((item) => item.slug === requestedBranch) ? requestedBranch : "";
   const [{ popularItems, deals: visibleDeals, categories }, siteConfig] = await Promise.all([
     getHomeData(branch || undefined),
-    getPublicSiteConfig(branch || undefined),
+    getPublicSiteConfig(branch || undefined).catch(() => null),
   ]);
   const heroItem = popularItems[0];
   const locationBranch = branches?.find((item) => item.slug === (branch || branches?.[0]?.slug)) || null;
@@ -60,7 +45,7 @@ export default async function Home({
     const hasCoordinates = item.latitude != null && item.longitude != null
       && Number.isFinite(Number(item.latitude)) && Number.isFinite(Number(item.longitude));
     const coordinates = hasCoordinates ? `${item.latitude},${item.longitude}` : "";
-    const address = item.address || (item.id === locationBranch?.id ? siteConfig.address : "") || "";
+    const address = item.address || (item.id === locationBranch?.id ? siteConfig?.address : "") || "";
     return {
       id: item.id,
       name: item.name,
@@ -71,28 +56,13 @@ export default async function Home({
       directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates || address || item.name)}`,
     };
   });
-  if (!branchLocations.length && locationBranch) {
-    const exactLocation = getBranchMapLocation(locationBranch.name, locationBranch.slug);
-    const center = siteConfig.delivery.center;
-    const coordinates = center ? `${center.latitude},${center.longitude}` : "";
-    const address = siteConfig.address || locationBranch.address || "";
-    branchLocations.push({
-      id: locationBranch.id,
-      name: locationBranch.name,
-      address,
-      embedUrl: exactLocation?.embed || (coordinates
-        ? `https://www.google.com/maps?q=${coordinates}&z=16&output=embed`
-        : `https://www.google.com/maps?q=${encodeURIComponent(address || locationBranch.name)}&output=embed`),
-      directionsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coordinates || address || locationBranch.name)}`,
-    });
-  }
   if (!branchLocations.length) {
-    const center = siteConfig.delivery.center;
+    const center = siteConfig?.delivery.center;
     const coordinates = center ? `${center.latitude},${center.longitude}` : "";
-    const address = siteConfig.address || "";
+    const address = siteConfig?.address || process.env.RESTAURANT_ADDRESS || "22 Temple Rd, Mozang Chungi, Lahore";
     branchLocations.push({
       id: 0,
-      name: siteConfig.restaurantName || "Heera Chargha",
+      name: siteConfig?.restaurantName || "Heera Chargha",
       address,
       embedUrl: coordinates
         ? `https://www.google.com/maps?q=${coordinates}&z=16&output=embed`
@@ -192,7 +162,7 @@ export default async function Home({
           </div>
         </section>
 
-        {siteConfig.websiteDealsEnabled ? <section className="section-band mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        {siteConfig?.websiteDealsEnabled ? <section className="section-band mx-auto max-w-7xl px-4 py-16 sm:px-6">
           <div className="section-heading animate-rise">
             <p>Deals</p>
             <h2>
